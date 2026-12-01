@@ -64,7 +64,10 @@ Panel {
   readonly property bool busy: loading || !stateLoaded
   readonly property string barText: "KotD: " + (lastCard && lastCard.kanji ? lastCard.kanji.character : "…")
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
-  readonly property color mutedForeground: Qt.darker(barForeground, 1.5)
+  // Popup text, not the bar's: a theme can draw the bar's text dark for a light bar,
+  // which disappears on the popup's dark background.
+  readonly property color cardForeground: Color.popups.text
+  readonly property color mutedForeground: Qt.rgba(cardForeground.r, cardForeground.g, cardForeground.b, 0.62)
   readonly property color urgentForeground: bar ? bar.urgent : Color.urgent
   readonly property real fontScale: 1.15
   readonly property int captionSize: Math.round(Style.font.caption * fontScale)
@@ -560,7 +563,7 @@ Panel {
       textFormat: Text.PlainText
       text: field.value
       wrapMode: Text.WordWrap
-      color: root.barForeground
+      color: root.cardForeground
       font.family: root.fontFamily
       font.pixelSize: root.bodySmallSize
     }
@@ -596,7 +599,7 @@ Panel {
         units: field.sentence ? Kanji.sentenceUnits(field.sentence.japanese) : []
         fontFamily: root.fontFamily
         baseSize: root.bodySize
-        textColor: root.barForeground
+        textColor: root.cardForeground
         readingColor: root.mutedForeground
       }
 
@@ -615,7 +618,7 @@ Panel {
         visible: field.sentence === null
         textFormat: Text.PlainText
         text: "—"
-        color: root.barForeground
+        color: root.cardForeground
         font.family: root.fontFamily
         font.pixelSize: root.bodySmallSize
       }
@@ -721,9 +724,9 @@ Panel {
             width: parent.width
             height: visible ? cardColumn.implicitHeight + Style.space(36) : 0
             radius: Style.cornerRadius
-            color: root.mixed(Color.background, root.barForeground, 0.045)
+            color: root.mixed(Color.background, root.cardForeground, 0.045)
             border.width: Style.spacing.hairline
-            border.color: "yellow"
+            border.color: Qt.rgba(root.cardForeground.r, root.cardForeground.g, root.cardForeground.b, 0.16)
 
             Column {
               id: cardColumn
@@ -746,7 +749,7 @@ Panel {
                   Text {
                     textFormat: Text.PlainText
                     text: root.card ? root.prettyDate(root.card.date) : ""
-                    color: root.barForeground
+                    color: root.cardForeground
                     font.family: root.fontFamily
                     font.pixelSize: root.subtitleSize
                     font.bold: true
@@ -772,7 +775,7 @@ Panel {
                   PanelActionButton {
                     iconText: root.copied ? "" : ""
                     tooltipText: root.copied ? "Copied" : "Copy kanji"
-                    foreground: root.barForeground
+                    foreground: root.cardForeground
                     fontFamily: root.fontFamily
                     fontSize: root.iconSize
                     onClicked: root.copyKanji()
@@ -781,7 +784,7 @@ Panel {
                   PanelActionButton {
                     iconText: "󰃭"
                     tooltipText: "Choose a day"
-                    foreground: root.barForeground
+                    foreground: root.cardForeground
                     fontFamily: root.fontFamily
                     fontSize: root.iconSize
                     onClicked: root.openCalendar()
@@ -807,9 +810,9 @@ Panel {
                     Rectangle {
                       anchors.fill: parent
                       radius: Style.cornerRadius
-                      color: root.mixed(Color.background, root.barForeground, 0.025)
+                      color: root.mixed(Color.background, root.cardForeground, 0.025)
                       border.width: Style.spacing.hairline
-                      border.color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.28)
+                      border.color: Qt.rgba(root.cardForeground.r, root.cardForeground.g, root.cardForeground.b, 0.28)
                     }
 
                     Rectangle {
@@ -817,7 +820,7 @@ Panel {
                       y: 0
                       width: Style.spacing.hairline
                       height: parent.height
-                      color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.16)
+                      color: Qt.rgba(root.cardForeground.r, root.cardForeground.g, root.cardForeground.b, 0.16)
                     }
 
                     Rectangle {
@@ -825,14 +828,14 @@ Panel {
                       y: Math.round(parent.height / 2)
                       width: parent.width
                       height: Style.spacing.hairline
-                      color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.16)
+                      color: Qt.rgba(root.cardForeground.r, root.cardForeground.g, root.cardForeground.b, 0.16)
                     }
 
                     Text {
                       anchors.centerIn: parent
                       textFormat: Text.PlainText
                       text: root.card ? root.card.kanji.character : ""
-                      color: root.barForeground
+                      color: root.cardForeground
                       font.family: root.fontFamily
                       font.pixelSize: Style.space(118)
                     }
@@ -894,7 +897,7 @@ Panel {
                   anchors.right: parent.right
                   textFormat: Text.PlainText
                   text: "jisho.org ↗"
-                  color: jishoMouse.containsMouse ? root.barForeground : root.mutedForeground
+                  color: jishoMouse.containsMouse ? root.cardForeground : root.mutedForeground
                   font.family: root.fontFamily
                   font.pixelSize: root.captionSize
                   font.underline: jishoMouse.containsMouse
@@ -921,9 +924,9 @@ Panel {
             width: parent.width
             height: visible ? errorColumn.implicitHeight + Style.space(40) : 0
             radius: Style.cornerRadius
-            color: root.mixed(Color.background, root.barForeground, 0.045)
+            color: root.mixed(Color.background, root.cardForeground, 0.045)
             border.width: Style.spacing.hairline
-            border.color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.16)
+            border.color: Qt.rgba(root.cardForeground.r, root.cardForeground.g, root.cardForeground.b, 0.16)
 
             Column {
               id: errorColumn
@@ -936,7 +939,7 @@ Panel {
                 textFormat: Text.PlainText
                 text: root.busy ? "Loading today's kanji…" : "Couldn't load today's kanji"
                 horizontalAlignment: Text.AlignHCenter
-                color: root.barForeground
+                color: root.cardForeground
                 font.family: root.fontFamily
                 font.pixelSize: root.subtitleSize
                 font.bold: true
@@ -959,7 +962,7 @@ Panel {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "Retry"
                 fontSize: root.bodySmallSize
-                foreground: root.barForeground
+                foreground: root.cardForeground
                 onClicked: root.retry()
               }
             }
@@ -992,9 +995,9 @@ Panel {
             x: Math.max(Style.space(8), calendarOverlay.width - width - Style.space(4))
             y: Style.space(44)
             radius: Style.cornerRadius
-            color: root.mixed(Color.background, root.barForeground, 0.06)
+            color: root.mixed(Color.background, root.cardForeground, 0.06)
             border.width: Style.spacing.hairline
-            border.color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.28)
+            border.color: Qt.rgba(root.cardForeground.r, root.cardForeground.g, root.cardForeground.b, 0.28)
 
             MouseArea { anchors.fill: parent; onClicked: {} }
 
@@ -1016,7 +1019,7 @@ Panel {
                   anchors.verticalCenter: parent.verticalCenter
                   iconText: "󰅁"
                   tooltipText: "Previous month"
-                  foreground: root.barForeground
+                  foreground: root.cardForeground
                   fontFamily: root.fontFamily
                   fontSize: root.iconSize
                   enabled: Calendar.canPrevMonth(root.calendarMonth)
@@ -1029,7 +1032,7 @@ Panel {
                   anchors.centerIn: parent
                   textFormat: Text.PlainText
                   text: root.monthLabel
-                  color: root.barForeground
+                  color: root.cardForeground
                   font.family: root.fontFamily
                   font.pixelSize: root.bodySmallSize
                   font.letterSpacing: 0.8
@@ -1041,7 +1044,7 @@ Panel {
                   anchors.verticalCenter: parent.verticalCenter
                   iconText: "󰅂"
                   tooltipText: "Next month"
-                  foreground: root.barForeground
+                  foreground: root.cardForeground
                   fontFamily: root.fontFamily
                   fontSize: root.iconSize
                   enabled: Calendar.canNextMonth(root.calendarMonth, root.now.getMonth())
@@ -1087,18 +1090,18 @@ Panel {
                     radius: Style.cornerRadius
                     readonly property bool selected: modelData.key === root.displayedDate
                     color: dayCell.selected
-                      ? Style.selectedFillFor(root.barForeground, Color.accent)
-                      : (dayMouse.containsMouse ? Style.hoverFillFor(root.barForeground, Color.accent) : "transparent")
+                      ? Style.selectedFillFor(root.cardForeground, Color.accent)
+                      : (dayMouse.containsMouse ? Style.hoverFillFor(root.cardForeground, Color.accent) : "transparent")
                     border.width: modelData.today ? Style.spacing.hairline : 0
-                    border.color: Style.normalBorderFor(root.barForeground, Color.accent)
+                    border.color: Style.normalBorderFor(root.cardForeground, Color.accent)
 
                     Text {
                       anchors.centerIn: parent
                       textFormat: Text.PlainText
                       text: dayCell.modelData.day
                       color: !dayCell.modelData.inMonth
-                        ? Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.22)
-                        : (dayCell.modelData.enabled ? root.barForeground : root.mutedForeground)
+                        ? Qt.rgba(root.cardForeground.r, root.cardForeground.g, root.cardForeground.b, 0.22)
+                        : (dayCell.modelData.enabled ? root.cardForeground : root.mutedForeground)
                       font.family: root.fontFamily
                       font.pixelSize: root.bodySmallSize
                       font.bold: dayCell.modelData.today

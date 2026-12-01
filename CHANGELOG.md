@@ -2,6 +2,16 @@
 
 All notable changes to this plugin are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- The card's text uses the popup text color (`Color.popups.text`) instead of
+  the bar's. With a see-through bar (`background: none`) over a light
+  wallpaper, the bar's text is dark, and the card's text disappeared on the
+  dark popup background.
+- Removed the yellow border around the card.
+
 ## [1.0.0] - 2026-11-05
 
 ### Added
