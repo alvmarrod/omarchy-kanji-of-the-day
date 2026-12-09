@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Unit tests
+        run: node --test test/
+
+      - name: Plugin manifest
+        run: |
+          set -euo pipefail
+          jq -e '.schemaVersion == 1' manifest.json >/dev/null
+          for field in id name version kinds entryPoints; do
+            jq -e --arg field "$field" 'has($field)' manifest.json >/dev/null
+          done
+          jq -e '.id | (test("^[A-Za-z0-9][A-Za-z0-9._-]*$") and (startswith("omarchy.") | not))' manifest.json >/dev/null
+          jq -e '.version | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")' manifest.json >/dev/null
+          jq -e '(.kinds | type) == "array" and (.kinds | length) > 0' manifest.json >/dev/null
+          jq -e '(.entryPoints | type) == "object"' manifest.json >/dev/null
+          while IFS=$'\t' read -r key path; do
+            case "$path" in
+              /*|*..*) echo "entry point $key is not a safe relative path: $path" >&2; exit 1 ;;
+            esac
+            test -f "$path" || { echo "entry point $key does not exist: $path" >&2; exit 1; }
+          done < <(jq -r '.entryPoints | to_entries[] | [.key, .value] | @tsv' manifest.json)
+
+      # Releases are cut by bumping manifest.json in a PR. The version gate
+      # only runs when the version actually changes; regular PRs skip it.
+      - name: Release gate
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          base_version=$(git show FETCH_HEAD:manifest.json | jq -r .version)
+          version=$(jq -r .version manifest.json)
+          if [ "$version" = "$base_version" ]; then
+            echo "No version bump; skipping the release gate."
+            exit 0
+          fi
+          node scripts/release.js check "$base_version"
+          if git ls-remote --tags origin "refs/tags/v$version" | grep -q .; then
+            echo "Tag v$version already exists." >&2
+            exit 1
+          fi

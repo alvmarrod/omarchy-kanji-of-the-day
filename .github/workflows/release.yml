@@ -1,0 +1,91 @@
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Read version
+        id: version
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version manifest.json)
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Existing release
+        id: state
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG already exists; nothing to do."
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Extract the notes before tagging so a missing changelog section leaves
+      # no tag behind.
+      - name: Release notes
+        if: steps.state.outputs.released == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: node scripts/release.js notes "$VERSION" > /tmp/release-notes.md
+
+      - name: Tag the tested commit
+        if: steps.state.outputs.released == 'false'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          remote=$(git ls-remote --tags origin "refs/tags/$TAG")
+          if [ -n "$remote" ]; then
+            commit=$(git ls-remote origin "refs/tags/$TAG^{}" | cut -f1)
+            [ -n "$commit" ] || commit=$(git ls-remote origin "refs/tags/$TAG" | cut -f1)
+            if [ "$commit" != "$HEAD_SHA" ]; then
+              echo "Tag $TAG points to $commit, not the tested commit $HEAD_SHA." >&2
+              exit 1
+            fi
+            echo "Tag $TAG already points to the tested commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "$TAG"
+          git push origin "$TAG"
+
+      - name: Publish GitHub release
+        if: steps.state.outputs.released == 'false'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release create "$TAG" --title "$TAG" --notes-file /tmp/release-notes.md
