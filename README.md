@@ -138,6 +138,24 @@ omarchy restart shell
 tests, including the golden date seed, the Jisho HTML/JSON parsers, furigana
 segmentation and the current-year calendar rules.
 
+## Releasing
+
+Releases are cut by bumping the version in a PR, then merging:
+
+1. In the release PR, set `manifest.json` `version` and move the
+   `## [Unreleased]` entries into a dated `## [<version>] - YYYY-MM-DD`
+   section in `CHANGELOG.md`.
+2. CI checks that the version is a plain `x.y.z` bump over `main`, that the
+   dated changelog section exists, and that the `v<version>` tag is free.
+   PRs that do not touch the version skip this gate.
+3. On merge, the Release workflow tags `v<version>` and publishes a GitHub
+   Release with that changelog section as its notes.
+
+The release notes come from the matching changelog section, so keep it
+readable on its own. Run the same checks locally with
+`node scripts/release.js check <base-version>`, or print the notes with
+`node scripts/release.js notes <version>`.
+
 ## Limitations
 
 - Jisho is scraped from a plugin; there is no stable public kanji API. An HTML
