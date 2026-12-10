@@ -53,15 +53,10 @@ jobs:
             echo "released=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # Extract the notes before tagging so a missing changelog section leaves
-      # no tag behind.
-      - name: Release notes
-        if: steps.state.outputs.released == 'false'
-        env:
-          VERSION: ${{ steps.version.outputs.value }}
-        run: node scripts/release.js notes "$VERSION" > /tmp/release-notes.md
-
-      - name: Tag the tested commit
+      # A merge that does not bump the version finds its tag already on an
+      # older commit: that is not a release, so skip instead of failing.
+      - name: Plan tag
+        id: tag
         if: steps.state.outputs.released == 'false'
         env:
           TAG: ${{ steps.version.outputs.tag }}
@@ -69,23 +64,44 @@ jobs:
         run: |
           set -euo pipefail
           remote=$(git ls-remote --tags origin "refs/tags/$TAG")
-          if [ -n "$remote" ]; then
-            commit=$(git ls-remote origin "refs/tags/$TAG^{}" | cut -f1)
-            [ -n "$commit" ] || commit=$(git ls-remote origin "refs/tags/$TAG" | cut -f1)
-            if [ "$commit" != "$HEAD_SHA" ]; then
-              echo "Tag $TAG points to $commit, not the tested commit $HEAD_SHA." >&2
-              exit 1
-            fi
-            echo "Tag $TAG already points to the tested commit."
+          if [ -z "$remote" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "create=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          commit=$(git ls-remote origin "refs/tags/$TAG^{}" | cut -f1)
+          [ -n "$commit" ] || commit=$(git ls-remote origin "refs/tags/$TAG" | cut -f1)
+          if [ "$commit" = "$HEAD_SHA" ]; then
+            echo "Tag $TAG already points to the tested commit; publishing the missing release."
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "create=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Tag $TAG already points to $commit; this merge is not a release."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "create=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Extract notes before tagging so a missing changelog section leaves no
+      # tag behind.
+      - name: Release notes
+        if: steps.state.outputs.released == 'false' && steps.tag.outputs.ready == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: node scripts/release.js notes "$VERSION" > /tmp/release-notes.md
+
+      - name: Tag the tested commit
+        if: steps.state.outputs.released == 'false' && steps.tag.outputs.create == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag -a "$TAG" -m "$TAG"
           git push origin "$TAG"
 
       - name: Publish GitHub release
-        if: steps.state.outputs.released == 'false'
+        if: steps.state.outputs.released == 'false' && steps.tag.outputs.ready == 'true'
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: gh release create "$TAG" --title "$TAG" --notes-file /tmp/release-notes.md
