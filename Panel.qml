@@ -63,7 +63,8 @@ Panel {
 
   readonly property string userAgent: Kanji.DEFAULT_USER_AGENT
   readonly property bool busy: loading || !stateLoaded
-  readonly property string barText: "KotD: " + (lastCard && lastCard.kanji ? lastCard.kanji.character : "…")
+  readonly property string barGlyph: lastCard && lastCard.kanji ? lastCard.kanji.character : "…"
+  readonly property string barText: "KotD: " + barGlyph
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property color mutedForeground: Qt.darker(barForeground, 1.5)
   readonly property color urgentForeground: bar ? bar.urgent : Commons.Color.urgent

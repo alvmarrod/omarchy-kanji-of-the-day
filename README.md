@@ -33,7 +33,8 @@ Click the bar label to open the card.
 
 ## Use
 
-- The bar always shows the latest available day: `KotD: <kanji>`.
+- The bar always shows the latest available day: `KotD: <kanji>`. On a
+  vertical bar it shows only the kanji; hover for the full label.
 - The card shows:
   - the kanji over a 2×2 writing guide, with its JLPT level and stroke count;
   - meaning, kun'yomi and on'yomi;
