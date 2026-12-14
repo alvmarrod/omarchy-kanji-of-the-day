@@ -23,7 +23,7 @@ No API key. Data comes from Jisho.org.
 omarchy plugin add https://github.com/alvmarrod/omarchy-kanji-of-the-day.git --enable
 ```
 
-The widget lands in the bar's center section. Move it with:
+The widget lands beside the clock in the bar's `centerEnd` section. Move it with:
 
 ```sh
 omarchy bar move io.github.alvmarrod.kanji-of-the-day --section right
@@ -33,7 +33,8 @@ Click the bar label to open the card.
 
 ## Use
 
-- The bar always shows the latest available day: `KotD: <kanji>`.
+- The bar always shows the latest available day: `KotD: <kanji>`. On a
+  vertical bar it shows only the kanji; hover for the full label.
 - The card shows:
   - the kanji over a 2×2 writing guide, with its JLPT level and stroke count;
   - meaning, kun'yomi and on'yomi;

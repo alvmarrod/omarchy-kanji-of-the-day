@@ -12,6 +12,7 @@ BarWidget {
 
   readonly property var panel: panelLoader.item
   readonly property string barText: panel ? panel.barText : "KotD: …"
+  readonly property string barGlyph: panel ? panel.barGlyph : "…"
 
   function injectPanel() {
     var target = panelLoader.item
@@ -77,10 +78,10 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.barText
+    text: root.vertical ? root.barGlyph : root.barText
     labelVisible: true
     hasVisualContent: true
-    tooltipText: ""
+    tooltipText: root.vertical ? root.barText : ""
     onPressed: function(mouseButton) {
       if (mouseButton === Qt.MiddleButton) root.refresh()
       else root.togglePanel()

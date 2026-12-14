@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Japanese text with true furigana, built from a wrapped Flow of ruby units.
 // Qt's rich text has no <ruby> support, so each unit puts a small reading above
@@ -9,7 +10,7 @@ Flow {
   property var units: []
   property string fontFamily: Style.font.family
   property real baseSize: Style.font.body
-  property color textColor: Color.foreground
+  property color textColor: Commons.Color.foreground
   property color readingColor: Qt.darker(textColor, 1.6)
   property real gap: Math.max(1, Style.space(1))
 

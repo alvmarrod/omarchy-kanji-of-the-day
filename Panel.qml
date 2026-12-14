@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Kanji.js" as Kanji
 import "Calendar.js" as Calendar
@@ -62,10 +63,11 @@ Panel {
 
   readonly property string userAgent: Kanji.DEFAULT_USER_AGENT
   readonly property bool busy: loading || !stateLoaded
-  readonly property string barText: "KotD: " + (lastCard && lastCard.kanji ? lastCard.kanji.character : "…")
+  readonly property string barGlyph: lastCard && lastCard.kanji ? lastCard.kanji.character : "…"
+  readonly property string barText: "KotD: " + barGlyph
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property color mutedForeground: Qt.darker(barForeground, 1.5)
-  readonly property color urgentForeground: bar ? bar.urgent : Color.urgent
+  readonly property color urgentForeground: bar ? bar.urgent : Commons.Color.urgent
   readonly property real fontScale: 1.15
   readonly property int captionSize: Math.round(Style.font.caption * fontScale)
   readonly property int bodySmallSize: Math.round(Style.font.bodySmall * fontScale)
@@ -652,7 +654,7 @@ Panel {
       Rectangle {
         anchors.fill: parent
         radius: Style.cornerRadius
-        color: Color.background
+        color: Commons.Color.background
       }
 
       Item {
@@ -671,7 +673,7 @@ Panel {
             width: parent.width
             height: visible ? warningRow.implicitHeight + Style.space(14) : 0
             radius: Style.cornerRadius
-            color: root.mixed(Color.background, root.urgentForeground, 0.14)
+            color: root.mixed(Commons.Color.background, root.urgentForeground, 0.14)
             border.width: Style.spacing.hairline
             border.color: Qt.rgba(root.urgentForeground.r, root.urgentForeground.g, root.urgentForeground.b, 0.38)
 
@@ -721,7 +723,7 @@ Panel {
             width: parent.width
             height: visible ? cardColumn.implicitHeight + Style.space(36) : 0
             radius: Style.cornerRadius
-            color: root.mixed(Color.background, root.barForeground, 0.045)
+            color: root.mixed(Commons.Color.background, root.barForeground, 0.045)
             border.width: Style.spacing.hairline
             border.color: "yellow"
 
@@ -807,7 +809,7 @@ Panel {
                     Rectangle {
                       anchors.fill: parent
                       radius: Style.cornerRadius
-                      color: root.mixed(Color.background, root.barForeground, 0.025)
+                      color: root.mixed(Commons.Color.background, root.barForeground, 0.025)
                       border.width: Style.spacing.hairline
                       border.color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.28)
                     }
@@ -921,7 +923,7 @@ Panel {
             width: parent.width
             height: visible ? errorColumn.implicitHeight + Style.space(40) : 0
             radius: Style.cornerRadius
-            color: root.mixed(Color.background, root.barForeground, 0.045)
+            color: root.mixed(Commons.Color.background, root.barForeground, 0.045)
             border.width: Style.spacing.hairline
             border.color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.16)
 
@@ -992,7 +994,7 @@ Panel {
             x: Math.max(Style.space(8), calendarOverlay.width - width - Style.space(4))
             y: Style.space(44)
             radius: Style.cornerRadius
-            color: root.mixed(Color.background, root.barForeground, 0.06)
+            color: root.mixed(Commons.Color.background, root.barForeground, 0.06)
             border.width: Style.spacing.hairline
             border.color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.28)
 
@@ -1087,10 +1089,10 @@ Panel {
                     radius: Style.cornerRadius
                     readonly property bool selected: modelData.key === root.displayedDate
                     color: dayCell.selected
-                      ? Style.selectedFillFor(root.barForeground, Color.accent)
-                      : (dayMouse.containsMouse ? Style.hoverFillFor(root.barForeground, Color.accent) : "transparent")
+                      ? Style.selectedFillFor(root.barForeground, Commons.Color.accent)
+                      : (dayMouse.containsMouse ? Style.hoverFillFor(root.barForeground, Commons.Color.accent) : "transparent")
                     border.width: modelData.today ? Style.spacing.hairline : 0
-                    border.color: Style.normalBorderFor(root.barForeground, Color.accent)
+                    border.color: Style.normalBorderFor(root.barForeground, Commons.Color.accent)
 
                     Text {
                       anchors.centerIn: parent

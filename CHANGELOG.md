@@ -2,6 +2,18 @@
 
 All notable changes to this plugin are documented here.
 
+## [1.1.0] - 2026-12-14
+
+### Fixed
+
+- Qualify every `Color` singleton reference as `Commons.Color` in `Panel.qml` and `RubyText.qml`, so Qt 6.12's own `QtQuick.Color` type cannot shadow it on Omarchy 4.5 / 4.6+.
+
+### Changed
+
+- The manifest declares `centerEnd` instead of `center`, naming the bar section Omarchy already places the widget in beside the clock.
+- Vertical bars show only the kanji glyph, with the full label as the tooltip.
+- Refreshed the marketplace preview.
+
 ## [1.0.0] - 2026-11-05
 
 ### Added
