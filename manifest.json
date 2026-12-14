@@ -18,6 +18,6 @@
     "description": "Today's kanji; click for readings, an example and a calendar",
     "category": "Info",
     "allowMultiple": false,
-    "defaultSection": "center"
+    "defaultSection": "centerEnd"
   }
 }
