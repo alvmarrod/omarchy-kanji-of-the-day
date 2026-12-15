@@ -2,6 +2,12 @@
 
 All notable changes to this plugin are documented here.
 
+## [1.1.1] - 2026-12-15
+
+### Security
+
+- Pin `actions/checkout` and `actions/setup-node` to immutable commit SHAs in the CI and release workflows, scope write permission to the release job, and expose `GH_TOKEN` only to the steps that call `gh`.
+
 ## [1.1.0] - 2026-12-14
 
 ### Fixed
